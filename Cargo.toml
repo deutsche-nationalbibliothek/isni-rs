@@ -1,0 +1,29 @@
+[package]
+name = "isni"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.87.0"
+authors = ["Nico Wagner <n.wagner@dnb.de>"]
+description = "A library to work with ISNIs and ORCIDs"
+repository = "https://github.com/deutsche-nationalbibliothek/isni-rs"
+license = "EUPL-1.2"
+readme = "README.md"
+categories = ["parser-implementations"]
+keywords = ["code4lib"]
+
+[features]
+default = ["performant"]
+perf-inline = []
+performant = ["perf-inline"]
+
+[[example]]
+path = "examples/validate.rs"
+name = "validate"
+
+[dependencies]
+arrayvec = "0.7.9"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
