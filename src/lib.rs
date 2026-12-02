@@ -1,0 +1,9 @@
+//! This library provides functions for working with ISSNs. The library
+//! focuses on a simple API, high performance, and minimal dependencies
+//! on other libraries.
+
+mod error;
+mod isni;
+
+pub use error::Error;
+pub use isni::Isni;

@@ -1,0 +1,16 @@
+[package]
+name = "isni"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["performant"]
+perf-inline = []
+performant = ["perf-inline"]
+
+[[example]]
+path = "examples/validate.rs"
+name = "validate"
+
+[dependencies]
+arrayvec = "0.7.9"
