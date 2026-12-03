@@ -31,27 +31,27 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$TAG" --verify-tag --draft --generate-notes --title "issn $VERSION"
+          gh release create "$TAG" --verify-tag --draft --generate-notes --title "isni $VERSION"
 
-  # publish:
-  #   needs:
-  #     - gh-release
-  #   runs-on: ubuntu-latest
-  #   environment: crates.io
-  #   permissions:
-  #     id-token: write
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-  #       with:
-  #         persist-credentials: false
+  publish:
+    needs:
+      - gh-release
+    runs-on: ubuntu-latest
+    environment: crates.io
+    permissions:
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
 
-  #     - name: Get crates.io access token
-  #       uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1
-  #       id: auth
+      - name: Get crates.io access token
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1
+        id: auth
 
-  #     - name: Publish package
-  #       env:
-  #         CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
-  #       run: |
-  #         cargo publish
+      - name: Publish package
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          cargo publish
