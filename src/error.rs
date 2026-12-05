@@ -27,16 +27,24 @@ impl Display for Error {
                 "expected value at position {position}, \
                 but found end of input",
             ),
-            Separator { expected, actual } => write!(
-                f,
-                "expected separator `{expected}`, but got `{actual}`"
-            ),
             Length { len } => {
                 write!(
                     f,
                     "expected end of input, but `{len}` bytes remaining"
                 )
             }
+            Range => {
+                write!(
+                    f,
+                    "expected orcid within range \
+                    0000-0001-5000-0007 and 0000-0003-5000-0001, or \
+                    0009-0000-0000-0000 and 0009-0010-0000-0000"
+                )
+            }
+            Separator { expected, actual } => write!(
+                f,
+                "expected separator `{expected}`, but got `{actual}`"
+            ),
         }
     }
 }
@@ -50,8 +58,10 @@ pub(crate) enum ErrorKind {
     Digit { value: u8, position: usize },
     // The input is too small
     EndOfInput { position: usize },
-    // A missing separator
-    Separator { expected: u8, actual: u8 },
     // The input too long
     Length { len: usize },
+    // Outside the ORCID ranges
+    Range,
+    // A missing separator
+    Separator { expected: u8, actual: u8 },
 }
