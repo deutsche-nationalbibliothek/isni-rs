@@ -7,7 +7,7 @@ use crate::error::{Error, ErrorKind};
 
 /// Well-known, valid prefixes that may precede an ISNI. At this point,
 /// it does not seem advisable to support all possible variants.
-const ISNI_PREFIXES: [&[u8]; 3] =
+const PREFIXES: [&[u8]; 3] =
     [b"ISNI ", b"(isni)", b"https://isni.org/isni/"];
 
 /// An International Standard Name Identifier (ISNI).
@@ -26,7 +26,7 @@ pub struct Isni {
     /// in the range from `0` (U+0030) to `9` (U+0039) and that the
     /// last position will contain a valid check character from `0`
     /// (U+0030) to `9` (U+0039) or `X` (U+0058
-    digits: ArrayVec<u8, 16>,
+    pub(crate) digits: ArrayVec<u8, 16>,
 }
 
 impl Isni {
@@ -45,7 +45,7 @@ impl Isni {
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn new<I: AsRef<[u8]>>(input: I) -> Result<Self, Error> {
-        Parser::new(&input).with_prefixes(&ISNI_PREFIXES).parse()
+        Parser::new(&input).with_prefixes(&PREFIXES).parse()
     }
 
     /// This function verifies the validity of the provided ISNI by
@@ -106,11 +106,17 @@ impl FromStr for Isni {
     /// ```
     #[cfg_attr(feature = "perf-inline", inline(always))]
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Parser::new(&s).with_prefixes(&ISNI_PREFIXES).parse()
+        Parser::new(&s).with_prefixes(&PREFIXES).parse()
     }
 }
 
-struct Parser<'a, 'b> {
+impl AsRef<[u8]> for Isni {
+    fn as_ref(&self) -> &[u8] {
+        &self.digits
+    }
+}
+
+pub(crate) struct Parser<'a, 'b> {
     input: &'a [u8],
     separator: Option<u8>,
     prefixes: &'b [&'b [u8]],
@@ -137,6 +143,16 @@ impl<'a, 'b> Parser<'a, 'b> {
         Parser { prefixes, ..self }
     }
 
+    pub(crate) fn with_separator(
+        self,
+        separator: u8,
+    ) -> Parser<'a, 'b> {
+        Self {
+            separator: Some(separator),
+            ..self
+        }
+    }
+
     /// Parses the input and returns an ISNI if successful; otherwise,
     /// it returns an error.
     pub(crate) fn parse(&mut self) -> Result<Isni, Error> {
@@ -144,7 +160,7 @@ impl<'a, 'b> Parser<'a, 'b> {
 
         // parse prefix
         if let Some(prefix) = self.parse_prefix()?
-            && prefix == ISNI_PREFIXES[0]
+            && prefix == PREFIXES[0]
         {
             self.separator = Some(b' ');
         }
@@ -404,7 +420,7 @@ mod tests {
             ($input:expr, $actual:expr) => {
                 assert_eq!(
                     Parser::new($input)
-                        .with_prefixes(&ISNI_PREFIXES)
+                        .with_prefixes(&PREFIXES)
                         .parse()
                         .unwrap_err(),
                     Error {

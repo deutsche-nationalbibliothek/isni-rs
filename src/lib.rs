@@ -4,6 +4,8 @@
 
 mod error;
 mod isni;
+mod orcid;
 
 pub use error::Error;
 pub use isni::Isni;
+pub use orcid::Orcid;

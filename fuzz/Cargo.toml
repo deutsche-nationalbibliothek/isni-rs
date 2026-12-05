@@ -19,3 +19,10 @@ path = "fuzz_targets/parse_isni.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "parse-orcid"
+path = "fuzz_targets/parse_orcid.rs"
+test = false
+doc = false
+bench = false
